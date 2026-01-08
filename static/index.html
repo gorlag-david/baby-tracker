@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description"
+        content="Track your baby's feedings, diaper changes, sleep patterns, and growth milestones with this beautiful mobile app.">
+
+    <title>Baby Tracker - Track Feedings, Diapers & Sleep</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👶</text></svg>">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <div class="app-container" id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><span class="emoji">👶</span> Baby Tracker</h1>
+                <select class="baby-selector" id="babySelector">
+                    <option value="">Select Baby</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="mainContent">
+            <!-- Welcome Screen (shown when no baby selected) -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">👶</div>
+                <h2>Welcome to Baby Tracker</h2>
+                <p id="welcomeMessage">Start by adding your baby's profile to track their daily activities</p>
+
+                <!-- List of existing babies -->
+                <div id="welcomeBabiesList" class="welcome-babies-list"></div>
+
+                <button class="btn btn-primary btn-lg" onclick="openModal('addBaby')">
+                    <span>➕</span> Add Baby
+                </button>
+            </div>
+
+            <!-- Dashboard (shown when baby is selected) -->
+            <div class="hidden" id="dashboard">
+                <!-- Baby Profile -->
+                <div class="baby-profile" id="babyProfile">
+                    <div class="baby-avatar">👶</div>
+                    <h2 class="baby-name" id="babyName">Baby</h2>
+                    <p class="baby-age" id="babyAge">Age</p>
+                </div>
+
+                <!-- Today's Stats -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📊 Today's Summary</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="statFeedings">0</div>
+                            <div class="stat-label">Feedings</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="statDiapers">0</div>
+                            <div class="stat-label">Diapers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="statSleep">0h</div>
+                            <div class="stat-label">Sleep</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="statWeight">--</div>
+                            <div class="stat-label">Weight (kg)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="action-card feeding" onclick="openModal('feeding')">
+                        <div class="action-icon">🍼</div>
+                        <h3>Feeding</h3>
+                        <p>Log a feeding</p>
+                    </div>
+                    <div class="action-card diaper" onclick="openModal('diaper')">
+                        <div class="action-icon">🧷</div>
+                        <h3>Diaper</h3>
+                        <p>Log a change</p>
+                    </div>
+                    <div class="action-card sleep" onclick="openModal('sleep')">
+                        <div class="action-icon">😴</div>
+                        <h3>Sleep</h3>
+                        <p>Track sleep</p>
+                    </div>
+                    <div class="action-card growth" onclick="openModal('growth')">
+                        <div class="action-icon">📏</div>
+                        <h3>Growth</h3>
+                        <p>Measurements</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Timeline -->
+                <div class="timeline">
+                    <div class="timeline-header">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div id="activityTimeline">
+                        <div class="empty-state">
+                            <div class="emoji">📝</div>
+                            <p>No activities yet today<br>Start tracking by tapping a quick action above</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div class="hidden" id="historyView">
+                <div class="tabs">
+                    <button class="tab active" data-tab="all" onclick="switchTab('all')">All</button>
+                    <button class="tab" data-tab="feeding" onclick="switchTab('feeding')">🍼</button>
+                    <button class="tab" data-tab="diaper" onclick="switchTab('diaper')">🧷</button>
+                    <button class="tab" data-tab="sleep" onclick="switchTab('sleep')">😴</button>
+                    <button class="tab" data-tab="growth" onclick="switchTab('growth')">📏</button>
+                </div>
+                <div class="timeline" id="historyTimeline"></div>
+            </div>
+
+            <!-- Charts View -->
+            <div class="hidden" id="chartsView">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📈 Growth Chart</span>
+                    </div>
+                    <div class="chart-container" id="growthChart">
+                        <p class="text-muted">Growth data will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="hidden" id="settingsView">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">👶 Manage Babies</span>
+                    </div>
+                    <div id="babiesList"></div>
+                    <button class="btn btn-primary btn-block mt-md" onclick="openModal('addBaby')">
+                        ➕ Add Baby
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-items">
+                <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" data-view="historyView" onclick="switchView('historyView')">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-label">History</span>
+                </button>
+                <button class="nav-item" data-view="chartsView" onclick="switchView('chartsView')">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Charts</span>
+                </button>
+                <button class="nav-item" data-view="settingsView" onclick="switchView('settingsView')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <!-- Add Baby Modal -->
+        <div class="modal" id="addBabyModal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>👶 Add Baby</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addBabyForm" onsubmit="handleAddBaby(event)">
+                    <div class="form-group">
+                        <label class="form-label">Baby's Name *</label>
+                        <input type="text" class="form-input" name="name" placeholder="Enter name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Birth Date</label>
+                        <input type="date" class="form-input" name="birth_date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <div class="toggle-group">
+                            <button type="button" class="toggle-btn" data-value="boy" onclick="selectGender(this)">👦
+                                Boy</button>
+                            <button type="button" class="toggle-btn" data-value="girl" onclick="selectGender(this)">👧
+                                Girl</button>
+                        </div>
+                        <input type="hidden" name="gender" value="">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Add Baby</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Feeding Modal -->
+        <div class="modal hidden" id="feedingModal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>🍼 Log Feeding</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="feedingForm" onsubmit="handleAddFeeding(event)">
+                    <div class="form-group">
+                        <label class="form-label">Feeding Type</label>
+                        <div class="toggle-group">
+                            <button type="button" class="toggle-btn active" data-value="bottle"
+                                onclick="selectFeedingType(this)">🍼 Bottle</button>
+                            <button type="button" class="toggle-btn" data-value="breast"
+                                onclick="selectFeedingType(this)">🤱 Breast</button>
+                            <button type="button" class="toggle-btn" data-value="solid"
+                                onclick="selectFeedingType(this)">🥣 Solid</button>
+                        </div>
+                        <input type="hidden" name="type" value="bottle">
+                    </div>
+                    <div id="bottleFields">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-input" name="amount" placeholder="0" step="5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Unit</label>
+                                <select class="form-select" name="unit">
+                                    <option value="ml">ml</option>
+                                    <option value="oz">oz</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="breastFields" class="hidden">
+                        <div class="form-group">
+                            <label class="form-label">Side</label>
+                            <div class="toggle-group">
+                                <button type="button" class="toggle-btn" data-value="left"
+                                    onclick="selectSide(this)">Left</button>
+                                <button type="button" class="toggle-btn" data-value="right"
+                                    onclick="selectSide(this)">Right</button>
+                                <button type="button" class="toggle-btn" data-value="both"
+                                    onclick="selectSide(this)">Both</button>
+                            </div>
+                            <input type="hidden" name="side" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Duration (minutes)</label>
+                            <input type="number" class="form-input" name="duration" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="datetime-local" class="form-input" name="timestamp">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" name="notes" placeholder="Optional notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Feeding</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Diaper Modal -->
+        <div class="modal hidden" id="diaperModal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>🧷 Log Diaper</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="diaperForm" onsubmit="handleAddDiaper(event)">
+                    <div class="form-group">
+                        <label class="form-label">Diaper Type</label>
+                        <div class="toggle-group">
+                            <button type="button" class="toggle-btn active" data-value="wet"
+                                onclick="selectDiaperType(this)">💧 Wet</button>
+                            <button type="button" class="toggle-btn" data-value="dirty"
+                                onclick="selectDiaperType(this)">💩 Dirty</button>
+                            <button type="button" class="toggle-btn" data-value="both"
+                                onclick="selectDiaperType(this)">💧💩 Both</button>
+                        </div>
+                        <input type="hidden" name="type" value="wet">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="datetime-local" class="form-input" name="timestamp">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" name="notes" placeholder="Optional notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Diaper</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sleep Modal -->
+        <div class="modal hidden" id="sleepModal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>😴 Log Sleep</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="sleepForm" onsubmit="handleAddSleep(event)">
+                    <div class="form-group">
+                        <label class="form-label">Start Time</label>
+                        <input type="datetime-local" class="form-input" name="start_time" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Time (leave empty if still sleeping)</label>
+                        <input type="datetime-local" class="form-input" name="end_time">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quality</label>
+                        <div class="toggle-group">
+                            <button type="button" class="toggle-btn" data-value="good"
+                                onclick="selectSleepQuality(this)">😊 Good</button>
+                            <button type="button" class="toggle-btn" data-value="fair"
+                                onclick="selectSleepQuality(this)">😐 Fair</button>
+                            <button type="button" class="toggle-btn" data-value="poor"
+                                onclick="selectSleepQuality(this)">😣 Poor</button>
+                        </div>
+                        <input type="hidden" name="quality" value="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" name="notes" placeholder="Optional notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Sleep</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Growth Modal -->
+        <div class="modal hidden" id="growthModal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>📏 Log Growth</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="growthForm" onsubmit="handleAddGrowth(event)">
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" name="date" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Weight (kg)</label>
+                            <input type="number" class="form-input" name="weight" placeholder="0.0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Height (cm)</label>
+                            <input type="number" class="form-input" name="height" placeholder="0" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Head Circumference (cm)</label>
+                        <input type="number" class="form-input" name="head_circumference" placeholder="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" name="notes" placeholder="Optional notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Save Measurements</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+
+</html>
